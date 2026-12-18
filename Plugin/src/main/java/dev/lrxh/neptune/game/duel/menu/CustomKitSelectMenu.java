@@ -3,8 +3,10 @@ package dev.lrxh.neptune.game.duel.menu;
 import dev.lrxh.neptune.API;
 import dev.lrxh.neptune.Neptune;
 import dev.lrxh.neptune.configs.impl.MenusLocale;
+import dev.lrxh.neptune.configs.impl.MessagesLocale;
 import dev.lrxh.neptune.feature.customkit.CustomKit;
 import dev.lrxh.neptune.feature.customkit.CustomKitService;
+import dev.lrxh.neptune.feature.party.Party;
 import dev.lrxh.neptune.game.duel.DuelRequest;
 import dev.lrxh.neptune.game.kit.Kit;
 import dev.lrxh.neptune.profile.impl.Profile;
@@ -48,7 +50,18 @@ public class CustomKitSelectMenu extends Menu {
                 @Override
                 public void onClick(ClickType type, Player p) {
                     Profile profile = API.getProfile(receiver);
-                    if (profile == null) return;
+                    if (profile == null) {
+                        return;
+                    }
+                    if (party) {
+                        Party senderParty = API.getProfile(p).getGameData().getParty();
+                        Party receiverParty = profile.getGameData().getParty();
+                        if (senderParty == null || receiverParty == null
+                                || !senderParty.isDuelRequest() || !receiverParty.isDuelRequest()) {
+                            MessagesLocale.YOU_CANT_SEND_DUEL.send(p.getUniqueId());
+                            return;
+                        }
+                    }
                     Kit transientKit = kit.toTransientKit();
                     transientKit.getRandomArena().thenAccept(arena -> {
                         if (arena == null) {

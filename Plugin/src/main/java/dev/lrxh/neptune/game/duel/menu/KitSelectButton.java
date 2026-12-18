@@ -3,6 +3,8 @@ package dev.lrxh.neptune.game.duel.menu;
 import dev.lrxh.neptune.API;
 import dev.lrxh.neptune.Neptune;
 import dev.lrxh.neptune.configs.impl.MenusLocale;
+import dev.lrxh.neptune.configs.impl.MessagesLocale;
+import dev.lrxh.neptune.feature.party.Party;
 import dev.lrxh.neptune.game.duel.DuelRequest;
 import dev.lrxh.neptune.game.kit.Kit;
 import dev.lrxh.neptune.profile.impl.Profile;
@@ -38,7 +40,16 @@ public class KitSelectButton extends Button {
     public void onClick(ClickType type, Player player) {
         if (party) {
             Profile profile = API.getProfile(receiver);
-            if (profile == null) return;
+            if (profile == null) {
+                return;
+            }
+            Party senderParty = API.getProfile(player).getGameData().getParty();
+            Party receiverParty = profile.getGameData().getParty();
+            if (senderParty == null || receiverParty == null
+                    || !senderParty.isDuelRequest() || !receiverParty.isDuelRequest()) {
+                MessagesLocale.YOU_CANT_SEND_DUEL.send(player.getUniqueId());
+                return;
+            }
             kit.getRandomArena().thenAccept(arena -> {
                 if (arena == null) {
                     player.sendMessage(CC.error("No arena found, please contact and admin"));

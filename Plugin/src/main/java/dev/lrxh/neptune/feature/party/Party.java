@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 @Setter
 public class Party {
     private final HashSet<UUID> users;
-    private final boolean duelRequest;
+    private boolean duelRequest;
     private final Neptune plugin;
     private UUID leader;
     private boolean open;
@@ -58,7 +58,7 @@ public class Party {
     }
 
     public boolean isLeader(UUID playerUUID) {
-        return leader == playerUUID;
+        return leader.equals(playerUUID);
     }
 
     public void invite(UUID playerUUID) {
@@ -93,7 +93,7 @@ public class Party {
         Profile profile = API.getProfile(playerUUID);
         profile.getGameData().setParty(this);
         profile.setState(ProfileState.IN_PARTY);
-        if (playerUUID != leader) {
+        if (!playerUUID.equals(leader)) {
             broadcast(ad ? MessagesLocale.PARTY_JOINED_FROM_ADVERTISEMENT : MessagesLocale.PARTY_JOINED, Placeholder.unparsed("player", invitedPlayer.getName()));
         }
         API.getProfile(playerUUID).getGameData().removeRequest(leader);
@@ -105,7 +105,7 @@ public class Party {
     }
 
     public void remove(UUID playerUUID) {
-        if (leader == playerUUID) {
+        if (leader.equals(playerUUID)) {
             disband();
             return;
         }

@@ -1,5 +1,7 @@
 package dev.lrxh.neptune.feature.party.menu.buttons.events;
 
+import dev.lrxh.neptune.API;
+import dev.lrxh.neptune.configs.impl.MessagesLocale;
 import dev.lrxh.neptune.configs.impl.MenusLocale;
 import dev.lrxh.neptune.feature.party.Party;
 import dev.lrxh.neptune.game.duel.menu.KitSelectMenu;
@@ -27,6 +29,11 @@ public class PartyDuelButton extends Button {
 
     @Override
     public void onClick(ClickType type, Player player) {
+        Party party = API.getProfile(player).getGameData().getParty();
+        if (party == null || !party.isDuelRequest() || !targetParty.isDuelRequest()) {
+            MessagesLocale.YOU_CANT_SEND_DUEL.send(player.getUniqueId());
+            return;
+        }
         new KitSelectMenu(targetParty.getLeaderPlayer(), true).open(player);
     }
 
