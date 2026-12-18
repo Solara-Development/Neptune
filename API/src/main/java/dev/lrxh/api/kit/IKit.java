@@ -34,6 +34,18 @@ public interface IKit {
 
     double getDamageMultiplier();
 
+    default double getMeleeDamageMultiplier() {
+        return 1.0;
+    }
+
+    default double getCrystalDamageMultiplier() {
+        return 1.0;
+    }
+
+    default double getExplosionDamageMultiplier() {
+        return 1.0;
+    }
+
     HashMap<IKitRule, Boolean> getRule();
 
     HashSet<IArena> getAllArenas();
