@@ -1,6 +1,7 @@
 package dev.lrxh.neptune.profile.data;
 
 import dev.lrxh.neptune.Neptune;
+import dev.lrxh.neptune.configs.impl.SettingsLocale;
 import dev.lrxh.neptune.feature.cosmetics.KillEffect;
 import dev.lrxh.neptune.feature.cosmetics.impl.cosmetics.armortrims.ArmorTrimCosmetic;
 import dev.lrxh.neptune.feature.cosmetics.impl.cosmetics.armortrims.ArmorTrimPackage;
@@ -39,7 +40,7 @@ public class SettingData {
     }
 
     public void increasePing() {
-        if (maxPing == 350) return;
+        if (maxPing >= SettingsLocale.MATCHMAKING_MAX_PING.getInt()) return;
         maxPing += 10;
     }
 
