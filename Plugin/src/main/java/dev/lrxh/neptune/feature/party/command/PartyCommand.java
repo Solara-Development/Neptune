@@ -9,10 +9,14 @@ import dev.lrxh.neptune.API;
 import dev.lrxh.neptune.configs.impl.MessagesLocale;
 import dev.lrxh.neptune.feature.party.Party;
 import dev.lrxh.neptune.feature.party.impl.PartyRequest;
+import dev.lrxh.neptune.feature.party.menu.buttons.events.PartyDuelMenu;
+import dev.lrxh.neptune.feature.party.menu.buttons.events.PartyEventsMenu;
+import dev.lrxh.neptune.game.duel.menu.KitSelectMenu;
 import dev.lrxh.neptune.profile.data.ProfileState;
 import dev.lrxh.neptune.profile.impl.Profile;
 import dev.lrxh.neptune.providers.request.Request;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import org.bukkit.entity.Player;
 
@@ -112,6 +116,129 @@ public class PartyCommand {
     @Command(name = "leave", desc = "")
     public void leave(@Sender Player player) {
         API.getProfile(player).disband();
+    }
+
+    @Command(name = "info", desc = "")
+    public void info(@Sender Player player) {
+        Party party = API.getProfile(player).getGameData().getParty();
+        if (party == null) {
+            MessagesLocale.PARTY_NOT_IN.send(player.getUniqueId());
+            return;
+        }
+        MessagesLocale.PARTY_INFO.send(player.getUniqueId(), TagResolver.resolver(
+                Placeholder.unparsed("leader", party.getLeaderName()),
+                Placeholder.unparsed("privacy", party.isOpen()
+                        ? MessagesLocale.PARTY_PRIVACY_OPEN.getString()
+                        : MessagesLocale.PARTY_PRIVACY_CLOSED.getString()),
+                Placeholder.unparsed("party-max", String.valueOf(party.getMaxUsers())),
+                Placeholder.unparsed("members", party.getUserNames()),
+                Placeholder.unparsed("size", String.valueOf(party.getUsers().size()))));
+    }
+
+    @Command(name = "open", desc = "")
+    public void open(@Sender Player player) {
+        setOpen(player, true);
+    }
+
+    @Command(name = "close", desc = "")
+    public void close(@Sender Player player) {
+        setOpen(player, false);
+    }
+
+    private void setOpen(Player player, boolean open) {
+        Party party = API.getProfile(player).getGameData().getParty();
+        if (party == null) {
+            MessagesLocale.PARTY_NOT_IN.send(player.getUniqueId());
+            return;
+        }
+        if (!party.isLeader(player.getUniqueId())) {
+            MessagesLocale.PARTY_NO_PERMISSION.send(player.getUniqueId());
+            return;
+        }
+        party.setOpen(open);
+        MessagesLocale messages = open ? MessagesLocale.PARTY_NOW_OPEN : MessagesLocale.PARTY_NOW_CLOSED;
+        messages.send(player.getUniqueId());
+    }
+
+    @Command(name = "toggleduels", desc = "")
+    public void toggleDuels(@Sender Player player) {
+        Party party = API.getProfile(player).getGameData().getParty();
+        if (party == null) {
+            MessagesLocale.PARTY_NOT_IN.send(player.getUniqueId());
+            return;
+        }
+        if (!party.isLeader(player.getUniqueId())) {
+            MessagesLocale.PARTY_NO_PERMISSION.send(player.getUniqueId());
+            return;
+        }
+        party.setDuelRequest(!party.isDuelRequest());
+        MessagesLocale messages = party.isDuelRequest()
+                ? MessagesLocale.PARTY_DUELS_ENABLED
+                : MessagesLocale.PARTY_DUELS_DISABLED;
+        messages.send(player.getUniqueId());
+    }
+
+    @Command(name = "duel", desc = "", usage = "<player>")
+    public void duel(@Sender Player player, Player target) {
+        Party party = API.getProfile(player).getGameData().getParty();
+        if (party == null) {
+            MessagesLocale.PARTY_NOT_IN.send(player.getUniqueId());
+            return;
+        }
+        if (!party.isLeader(player.getUniqueId())) {
+            MessagesLocale.PARTY_NO_PERMISSION.send(player.getUniqueId());
+            return;
+        }
+        Party targetParty = API.getProfile(target).getGameData().getParty();
+        if (targetParty == null) {
+            MessagesLocale.PARTY_NOT_IN_PARTY.send(player.getUniqueId(), Placeholder.unparsed("player", target.getName()));
+            return;
+        }
+        if (!targetParty.isLeader(target.getUniqueId())) {
+            MessagesLocale.PARTY_NOT_LEADER.send(player.getUniqueId(), Placeholder.unparsed("player", target.getName()));
+            return;
+        }
+        if (party.equals(targetParty) || !party.isDuelRequest() || !targetParty.isDuelRequest()) {
+            MessagesLocale.YOU_CANT_SEND_DUEL.send(player.getUniqueId());
+            return;
+        }
+        new KitSelectMenu(target, true).open(player);
+    }
+
+    @Command(name = "parties", desc = "")
+    public void parties(@Sender Player player) {
+        Party party = API.getProfile(player).getGameData().getParty();
+        if (party == null) {
+            MessagesLocale.PARTY_NOT_IN.send(player.getUniqueId());
+            return;
+        }
+        if (!party.isLeader(player.getUniqueId())) {
+            MessagesLocale.PARTY_NO_PERMISSION.send(player.getUniqueId());
+            return;
+        }
+        if (!party.isDuelRequest()) {
+            MessagesLocale.YOU_CANT_SEND_DUEL.send(player.getUniqueId());
+            return;
+        }
+        new PartyDuelMenu(party).open(player);
+    }
+
+    @Command(name = "event", desc = "")
+    public void event(@Sender Player player) {
+        Party party = API.getProfile(player).getGameData().getParty();
+        if (party == null) {
+            MessagesLocale.PARTY_NOT_IN.send(player.getUniqueId());
+            return;
+        }
+        if (!party.isLeader(player.getUniqueId())) {
+            MessagesLocale.PARTY_NO_PERMISSION.send(player.getUniqueId());
+            return;
+        }
+        if (party.getUsers().size() < 2) {
+            MessagesLocale.PARTY_NOT_ENOUGH_MEMBERS.send(player.getUniqueId());
+            return;
+        }
+        new PartyEventsMenu(party).open(player);
     }
 
     @Command(name = "invite", desc = "", usage = "<player>")

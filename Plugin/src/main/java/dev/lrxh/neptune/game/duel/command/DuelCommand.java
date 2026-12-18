@@ -4,6 +4,7 @@ import com.jonahseguin.drink.annotation.Command;
 import com.jonahseguin.drink.annotation.Sender;
 import dev.lrxh.neptune.API;
 import dev.lrxh.neptune.configs.impl.MessagesLocale;
+import dev.lrxh.neptune.feature.party.Party;
 import dev.lrxh.neptune.game.duel.DuelRequest;
 import dev.lrxh.neptune.game.duel.menu.KitSelectMenu;
 import dev.lrxh.neptune.game.kit.Kit;
@@ -58,6 +59,16 @@ public class DuelCommand {
                 && !targetProfile.getGameData().getParty().isLeader(target.getUniqueId())) {
             MessagesLocale.PLAYER_CANT_ACCEPT_DUEL.send(player.getUniqueId());
             return false;
+        }
+
+        if (userProfile.getState().equals(ProfileState.IN_PARTY)
+                && targetProfile.getState().equals(ProfileState.IN_PARTY)) {
+            Party userParty = userProfile.getGameData().getParty();
+            Party targetParty = targetProfile.getGameData().getParty();
+            if (!userParty.isDuelRequest() || !targetParty.isDuelRequest()) {
+                MessagesLocale.YOU_CANT_SEND_DUEL.send(player.getUniqueId());
+                return false;
+            }
         }
 
         return true;
