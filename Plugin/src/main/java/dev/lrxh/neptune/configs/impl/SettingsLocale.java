@@ -16,6 +16,7 @@ public enum SettingsLocale implements IDataAccessor {
     FRIENDLY_FIRE("FRIENDLY_FIRE", DataType.BOOLEAN, "false"),
     MATCH_START_COUNTDOWN("MATCH_START_COUNTDOWN", "The countdown in seconds before a match starts.", DataType.INT, "3"),
     FFA_MATCH_START_COUNTDOWN("FFA_MATCH_START_COUNTDOWN", "The countdown in seconds before an FFA match starts.", DataType.INT, "5"),
+    MATCHMAKING_MAX_PING("MATCHMAKING.MAX_PING", "Maximum ping players can select for matchmaking.", DataType.INT, "350"),
     DUPLICATE_WORLD("DUPLICATE.WORLD", "World that holds all pre-generated arena duplicates.", DataType.STRING, "neptune_duplicates"),
     DUPLICATE_DISTANCE("DUPLICATE.DISTANCE", "Blocks between each duplicate arena on the grid. Must be larger than your largest arena's footprint.", DataType.INT, "500"),
     COMMANDS_AFTER_MATCH_WINNER("COMMAND_AFTER_MATCH.WINNER", DataType.STRING_LIST, "NONE"),
