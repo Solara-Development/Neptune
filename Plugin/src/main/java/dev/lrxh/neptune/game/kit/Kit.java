@@ -48,6 +48,7 @@ public class Kit implements IKit, ConfigData {
     private double health;
     private List<PotionEffect> potionEffects;
     private double damageMultiplier;
+    private final List<String> unresolvedArenaNames = new ArrayList<>();
     private int rounds = 1;
 
     public Kit(String name, String displayName, List<ItemStack> items, HashSet<Arena> arenas, ItemStack icon,
@@ -128,10 +129,12 @@ public class Kit implements IKit, ConfigData {
         double damageMultiplier = s.getDouble("damage-multiplier", 1.0);
 
         HashSet<Arena> arenas = new HashSet<>();
+        List<String> unresolvedArenaNames = new ArrayList<>();
         for (String arenaName : s.getStringList("arenas")) {
             Arena arena = ArenaService.get().getArenaByName(arenaName);
             if (arena == null) {
                 ServerUtils.error("KitService: Arena " + arenaName + " not found for kit " + name);
+                unresolvedArenaNames.add(arenaName);
                 continue;
             }
             arenas.add(arena);
@@ -152,6 +155,7 @@ public class Kit implements IKit, ConfigData {
 
         Kit kit = new Kit(name, s.getString("displayName", name), items, arenas, icon, rules,
                 slot, health, kitEditorSlot, leaderboardSlot, potionEffects, damageMultiplier);
+        kit.getUnresolvedArenaNames().addAll(unresolvedArenaNames);
         kit.setRounds(rounds);
         return kit;
     }
@@ -198,6 +202,11 @@ public class Kit implements IKit, ConfigData {
                 if (arena == null)
                     continue;
                 arenasString.add(arena.getName());
+            }
+        }
+        for (String arenaName : unresolvedArenaNames) {
+            if (!arenasString.contains(arenaName)) {
+                arenasString.add(arenaName);
             }
         }
         return arenasString;

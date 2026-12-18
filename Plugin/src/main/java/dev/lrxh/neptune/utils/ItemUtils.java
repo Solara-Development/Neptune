@@ -83,7 +83,7 @@ public class ItemUtils {
             dataOutput.close();
         } catch (IOException e) {
             ServerUtils.error("Occurred while saving items " + e.getMessage());
-            return null;
+            return "";
         }
 
         return Base64.getEncoder().encodeToString(outputStream.toByteArray());
@@ -98,7 +98,7 @@ public class ItemUtils {
             dataOutput.close();
         } catch (IOException e) {
             ServerUtils.error("Occurred while saving item " + e.getMessage());
-            return null;
+            return "";
         }
 
         return Base64.getEncoder().encodeToString(outputStream.toByteArray());
@@ -106,9 +106,15 @@ public class ItemUtils {
 
     public List<ItemStack> deserialize(String base64) {
         List<ItemStack> items = new ArrayList<>();
-        if (base64 == null)
+        if (base64 == null || base64.isEmpty())
             return items;
-        byte[] data = Base64.getDecoder().decode(base64);
+        byte[] data;
+        try {
+            data = Base64.getDecoder().decode(base64);
+        } catch (IllegalArgumentException e) {
+            ServerUtils.error("Occurred while loading items: invalid base64");
+            return items;
+        }
 
         try {
             ByteArrayInputStream inputStream = new ByteArrayInputStream(data);
@@ -124,7 +130,7 @@ public class ItemUtils {
             dataInput.close();
         } catch (IOException | ClassNotFoundException e) {
             ServerUtils.error("Occurred while loading items " + e.getMessage());
-            return null;
+            return items;
         }
         return items;
     }
@@ -161,7 +167,16 @@ public class ItemUtils {
     }
 
     public ItemStack deserializeItem(String base64) {
-        byte[] data = Base64.getDecoder().decode(base64);
+        if (base64 == null || base64.isEmpty()) {
+            return new ItemStack(Material.BARRIER);
+        }
+        byte[] data;
+        try {
+            data = Base64.getDecoder().decode(base64);
+        } catch (IllegalArgumentException e) {
+            ServerUtils.error("Occurred while loading item: invalid base64");
+            return new ItemStack(Material.BARRIER);
+        }
         ItemStack item = null;
         try {
             ByteArrayInputStream inputStream = new ByteArrayInputStream(data);
@@ -171,7 +186,7 @@ public class ItemUtils {
         } catch (IOException | ClassNotFoundException e) {
             ServerUtils.error("Occurred while loading item!");
         }
-        return item;
+        return item == null ? new ItemStack(Material.BARRIER) : item;
     }
 
     public Material getMaterial(String key) {
