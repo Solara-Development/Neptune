@@ -33,6 +33,10 @@ public class Arena implements IArena, ConfigData {
     private boolean doneLoading;
     private boolean inUse;
     private boolean allowedInCustomKit;
+    private String redSpawnRaw;
+    private String blueSpawnRaw;
+    private String minRaw;
+    private String maxRaw;
 
     public Arena(String name, String displayName, Location redSpawn, Location blueSpawn, boolean enabled, int deathY, long time) {
         this.name = name;
@@ -90,14 +94,22 @@ public class Arena implements IArena, ConfigData {
             Material m = Material.getMaterial(n);
             if (m != null) blocks.add(m);
         }
+        String redSpawn = s.getString("redSpawn", "");
+        String blueSpawn = s.getString("blueSpawn", "");
+        String min = s.getString("min", "");
+        String max = s.getString("max", "");
         Arena arena = new Arena(name, s.getString("displayName"),
-                LocationUtil.deserialize(s.getString("redSpawn")),
-                LocationUtil.deserialize(s.getString("blueSpawn")),
-                LocationUtil.deserialize(s.getString("min")),
-                LocationUtil.deserialize(s.getString("max")),
+                LocationUtil.deserialize(redSpawn),
+                LocationUtil.deserialize(blueSpawn),
+                LocationUtil.deserialize(min),
+                LocationUtil.deserialize(max),
                 s.getDouble("limit"), s.getBoolean("enabled"),
                 blocks, s.getInt("deathY", -68321), s.getLong("time"));
         arena.setAllowedInCustomKit(s.getBoolean("allowedInCustomKit", true));
+        arena.redSpawnRaw = redSpawn;
+        arena.blueSpawnRaw = blueSpawn;
+        arena.minRaw = min;
+        arena.maxRaw = max;
         return arena;
     }
 
@@ -168,16 +180,16 @@ public class Arena implements IArena, ConfigData {
     @Override
     public void write(ConfigurationSection s) {
         s.set("displayName", displayName);
-        s.set("redSpawn", LocationUtil.serialize(redSpawn));
-        s.set("blueSpawn", LocationUtil.serialize(blueSpawn));
+        s.set("redSpawn", serializeOrRaw(redSpawn, redSpawnRaw));
+        s.set("blueSpawn", serializeOrRaw(blueSpawn, blueSpawnRaw));
         s.set("enabled", enabled);
         s.set("deathY", deathY);
         s.set("time", time);
         s.set("limit", buildLimit);
         s.set("whitelistedBlocks", getWhitelistedBlocksAsString());
         s.set("allowedInCustomKit", allowedInCustomKit);
-        if (min != null) s.set("min", LocationUtil.serialize(min));
-        if (max != null) s.set("max", LocationUtil.serialize(max));
+        s.set("min", serializeOrRaw(min, minRaw));
+        s.set("max", serializeOrRaw(max, maxRaw));
         if (owner != null) s.set("owner", owner.getName());
     }
 
@@ -242,20 +254,24 @@ public class Arena implements IArena, ConfigData {
 
     public void setMin(Location min) {
         this.min = min;
+        this.minRaw = null;
         capture();
     }
 
     public void setMax(Location max) {
         this.max = max;
+        this.maxRaw = null;
         capture();
     }
 
     public void setMaxDirect(Location max) {
         this.max = max;
+        this.maxRaw = null;
     }
 
     public void setRedSpawn(Location redSpawn) {
         this.redSpawn = redSpawn;
+        this.redSpawnRaw = null;
         if (buildLimit == 68321) {
             this.buildLimit = redSpawn.getBlockY() + 5;
         }
@@ -263,9 +279,17 @@ public class Arena implements IArena, ConfigData {
 
     public void setBlueSpawn(Location blueSpawn) {
         this.blueSpawn = blueSpawn;
+        this.blueSpawnRaw = null;
         if (buildLimit == 68321) {
             this.buildLimit = blueSpawn.getBlockY() + 5;
         }
+    }
+
+    private static String serializeOrRaw(Location location, String raw) {
+        if (location != null) {
+            return LocationUtil.serialize(location);
+        }
+        return raw == null ? "" : raw;
     }
 
     public void delete(boolean save) {
