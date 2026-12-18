@@ -184,8 +184,14 @@ public class MatchListener implements Listener {
         Optional<Profile> profileOpt = getProfile(event.getPlayer());
         if (profileOpt.isEmpty())
             return;
-        if (!profileOpt.get().getMatch().getKit().getRules().get(KitRule.AUTO_IGNITE))
+        Kit kit = profileOpt.get().getMatch().getKit();
+        if (!kit.is(KitRule.ALLOW_SPAWN_EGGS) && !kit.is(KitRule.AUTO_IGNITE)) {
+            event.setCancelled(true);
             return;
+        }
+        if (!kit.is(KitRule.AUTO_IGNITE)) {
+            return;
+        }
         Location spawnLocation = event.getInteractionPoint();
         if (spawnLocation == null)
             return;
@@ -261,8 +267,12 @@ public class MatchListener implements Listener {
             return;
         }
 
-        getMatchForPlayer(player).ifPresent(match ->
-                retainWhitelistedBlocks(event.blockList(), match.getArena()));
+        getMatchForPlayer(player).ifPresent(match -> {
+            if (match.getKit().is(KitRule.BREAK_ALL_BLOCKS)) {
+                return;
+            }
+            retainWhitelistedBlocks(event.blockList(), match.getArena());
+        });
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -892,6 +902,9 @@ public class MatchListener implements Listener {
 
         if (match.getKit().is(KitRule.BUILD) && match.getPlacedBlocks().contains(blockLocation)) {
             cancel = false;
+        } else if (match.getKit().is(KitRule.BREAK_ALL_BLOCKS)
+                && LocationUtil.isInside(blockLocation, arena.getMin(), arena.getMax())) {
+            cancel = false;
         } else if (match.getKit().is(KitRule.ALLOW_ARENA_BREAK)) {
             if (arena.getWhitelistedBlocks().contains(blockType)) {
                 cancel = false;
@@ -997,8 +1010,12 @@ public class MatchListener implements Listener {
             return;
         }
 
-        getMatchForPlayer(player).ifPresent(match ->
-                retainWhitelistedBlocks(event.blockList(), match.getArena()));
+        getMatchForPlayer(player).ifPresent(match -> {
+            if (match.getKit().is(KitRule.BREAK_ALL_BLOCKS)) {
+                return;
+            }
+            retainWhitelistedBlocks(event.blockList(), match.getArena());
+        });
     }
 
 
