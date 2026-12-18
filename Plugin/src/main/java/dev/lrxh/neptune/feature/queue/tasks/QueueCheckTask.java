@@ -7,7 +7,6 @@ import dev.lrxh.neptune.feature.queue.QueueService;
 import dev.lrxh.neptune.game.kit.Kit;
 import dev.lrxh.neptune.game.match.MatchService;
 import dev.lrxh.neptune.game.match.impl.participant.Participant;
-import dev.lrxh.neptune.profile.data.SettingData;
 import dev.lrxh.neptune.profile.impl.Profile;
 import dev.lrxh.neptune.utils.CC;
 import dev.lrxh.neptune.utils.PlayerUtil;
@@ -17,11 +16,15 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.UUID;
 
 public class QueueCheckTask extends NeptuneRunnable {
+    private static final long PING_BYPASS_MILLIS = 10_000L;
+
     @Override
     public void run() {
 
@@ -44,8 +47,14 @@ public class QueueCheckTask extends NeptuneRunnable {
                 continue;
             }
 
-            QueueEntry queueEntry1 = QueueService.get().poll(kit);
-            QueueEntry queueEntry2 = QueueService.get().poll(kit);
+            QueueEntry[] pair = findCompatiblePair(new ArrayList<>(kitQueue));
+            if (pair == null) {
+                continue;
+            }
+            QueueEntry queueEntry1 = pair[0];
+            QueueEntry queueEntry2 = pair[1];
+            QueueService.get().remove(queueEntry1);
+            QueueService.get().remove(queueEntry2);
 
             UUID uuid1 = queueEntry1.getUuid();
             UUID uuid2 = queueEntry2.getUuid();
@@ -53,34 +62,11 @@ public class QueueCheckTask extends NeptuneRunnable {
             Profile profile1 = API.getProfile(uuid1);
             Profile profile2 = API.getProfile(uuid2);
 
-            if (!queueEntry1.getKit().equals(queueEntry2.getKit())) {
-                QueueService.get().add(queueEntry1, false);
-                QueueService.get().add(queueEntry2, false);
-                continue;
-            }
-
-            SettingData settings1 = profile1.getSettingData();
-            SettingData settings2 = profile2.getSettingData();
-
             int ping1 = PlayerUtil.getPing(uuid1);
             int ping2 = PlayerUtil.getPing(uuid2);
 
-            boolean pingInRange = ping2 <= settings1.getMaxPing() && ping1 <= settings2.getMaxPing();
-            // bypass ping range once a player has waited 10s
-            boolean waitedTooLong = queueEntry1.getTime().getElapsed() >= 10_000
-                    || queueEntry2.getTime().getElapsed() >= 10_000;
-
-            if (!pingInRange && !waitedTooLong) {
-                QueueService.get().add(queueEntry1, false);
-                QueueService.get().add(queueEntry2, false);
-                continue;
-            }
-
             Player player1 = profile1.getPlayer();
             Player player2 = profile2.getPlayer();
-            if (player1 == null || player2 == null) {
-                continue;
-            }
 
             kit.getRandomArena().thenAccept(arena -> {
                 if (arena == null) {
@@ -119,6 +105,33 @@ public class QueueCheckTask extends NeptuneRunnable {
                 });
             });
         }
+    }
+
+    private QueueEntry[] findCompatiblePair(List<QueueEntry> entries) {
+        for (int i = 0; i < entries.size(); i++) {
+            QueueEntry first = entries.get(i);
+            Profile firstProfile = API.getProfile(first.getUuid());
+            if (firstProfile == null || firstProfile.getPlayer() == null) {
+                continue;
+            }
+            for (int j = i + 1; j < entries.size(); j++) {
+                QueueEntry second = entries.get(j);
+                Profile secondProfile = API.getProfile(second.getUuid());
+                if (secondProfile == null || secondProfile.getPlayer() == null) {
+                    continue;
+                }
+                int firstPing = PlayerUtil.getPing(first.getUuid());
+                int secondPing = PlayerUtil.getPing(second.getUuid());
+                boolean pingInRange = secondPing <= firstProfile.getSettingData().getMaxPing()
+                        && firstPing <= secondProfile.getSettingData().getMaxPing();
+                boolean waitedTooLong = first.getTime().getElapsed() >= PING_BYPASS_MILLIS
+                        || second.getTime().getElapsed() >= PING_BYPASS_MILLIS;
+                if (pingInRange || waitedTooLong) {
+                    return new QueueEntry[]{first, second};
+                }
+            }
+        }
+        return null;
     }
 
 }
