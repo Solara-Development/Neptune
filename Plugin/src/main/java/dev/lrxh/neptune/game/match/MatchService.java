@@ -278,7 +278,12 @@ public class MatchService implements IMatchService {
             m.forEachPlayer(player -> HotbarService.get().giveItems(player));
         });
 
-        m.sendEndMessage();
+        try {
+            m.sendEndMessage();
+        } catch (Exception | LinkageError e) {
+            // never let a message failure skip freeing the arena or the end event below
+            Neptune.get().getLogger().log(java.util.logging.Level.WARNING, "Could not send the end message of a match", e);
+        }
         m.getArena().remove();
         if (m.getArena() instanceof Arena arena) arena.setInUse(false);
         MatchService.get().matches.remove(m);

@@ -98,13 +98,21 @@ public class CC {
         return buildComponent(player, message, TagResolver.resolver(PlaceholderUtil.getPlaceholders(player), resolver));
     }
 
+    private boolean papiWarned;
+
     private Component buildComponent(Player player, String message, TagResolver placeholders) {
         Component component = mm.deserialize(replaceLegacy(message), placeholders);
         if (Neptune.get().isPlaceholder()) {
             try {
                 return replaceLegacy(PAPIComponents.setPlaceholders(player, component));
-            } catch (NoClassDefFoundError e) {
-                ServerUtils.error("Please update your PlaceholderAPI version to at least 2.12.1: https://modrinth.com/plugin/placeholderapi");
+            } catch (LinkageError e) {
+                // Old PlaceholderAPI (NoClassDefFoundError), or a build compiled against another Adventure
+                // version (PAPI 2.12.3 on 26.x throws NoSuchMethodError for components with click events).
+                // Send the message without PAPI placeholders instead of failing the caller.
+                if (!papiWarned) {
+                    papiWarned = true;
+                    ServerUtils.error("PlaceholderAPI could not parse a message (" + e + "). Messages are sent without PlaceholderAPI placeholders. Update PlaceholderAPI: https://modrinth.com/plugin/placeholderapi");
+                }
             }
         }
         return replaceLegacy(component);
