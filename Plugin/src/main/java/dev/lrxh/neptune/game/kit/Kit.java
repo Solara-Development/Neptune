@@ -48,6 +48,9 @@ public class Kit implements IKit, ConfigData {
     private double health;
     private List<PotionEffect> potionEffects;
     private double damageMultiplier;
+    private double meleeDamageMultiplier;
+    private double crystalDamageMultiplier;
+    private double explosionDamageMultiplier;
     private int rounds = 1;
 
     public Kit(String name, String displayName, List<ItemStack> items, HashSet<Arena> arenas, ItemStack icon,
@@ -67,8 +70,22 @@ public class Kit implements IKit, ConfigData {
         this.leaderboardSlot = leaderboardSlot;
         this.potionEffects = potionEffects;
         this.damageMultiplier = damageMultiplier;
+        this.meleeDamageMultiplier = 1.0;
+        this.crystalDamageMultiplier = 1.0;
+        this.explosionDamageMultiplier = 1.0;
 
         addToProfiles();
+    }
+
+    public Kit(String name, String displayName, List<ItemStack> items, HashSet<Arena> arenas, ItemStack icon,
+               HashMap<KitRule, Boolean> rules, int queue, int playing, int slot, int kitEditorSlot,
+               int leaderboardSlot, double health, List<PotionEffect> potionEffects, double damageMultiplier,
+               int rounds) {
+        this(name, displayName, items, arenas, icon, rules, slot, health, kitEditorSlot, leaderboardSlot,
+                potionEffects, damageMultiplier);
+        this.queue = queue;
+        this.playing = playing;
+        this.rounds = clampRounds(rounds);
     }
 
     public Kit(String name, Player player) {
@@ -85,6 +102,9 @@ public class Kit implements IKit, ConfigData {
         this.kitEditorSlot = slot;
         this.leaderboardSlot = slot;
         this.damageMultiplier = 1.0;
+        this.meleeDamageMultiplier = 1.0;
+        this.crystalDamageMultiplier = 1.0;
+        this.explosionDamageMultiplier = 1.0;
 
         this.potionEffects = new ArrayList<>();
 
@@ -114,6 +134,9 @@ public class Kit implements IKit, ConfigData {
         this.leaderboardSlot = slot;
         this.potionEffects = new ArrayList<>();
         this.damageMultiplier = 1.0;
+        this.meleeDamageMultiplier = 1.0;
+        this.crystalDamageMultiplier = 1.0;
+        this.explosionDamageMultiplier = 1.0;
 
         addToProfiles();
     }
@@ -126,6 +149,9 @@ public class Kit implements IKit, ConfigData {
         int leaderboardSlot = s.getInt("leaderboard-slot", slot);
         double health = s.getDouble("health", 20);
         double damageMultiplier = s.getDouble("damage-multiplier", 1.0);
+        double meleeDamageMultiplier = s.getDouble("melee-damage-multiplier", 1.0);
+        double crystalDamageMultiplier = s.getDouble("crystal-damage-multiplier", 1.0);
+        double explosionDamageMultiplier = s.getDouble("explosion-damage-multiplier", 1.0);
 
         HashSet<Arena> arenas = new HashSet<>();
         for (String arenaName : s.getStringList("arenas")) {
@@ -152,6 +178,9 @@ public class Kit implements IKit, ConfigData {
 
         Kit kit = new Kit(name, s.getString("displayName", name), items, arenas, icon, rules,
                 slot, health, kitEditorSlot, leaderboardSlot, potionEffects, damageMultiplier);
+        kit.setMeleeDamageMultiplier(meleeDamageMultiplier);
+        kit.setCrystalDamageMultiplier(crystalDamageMultiplier);
+        kit.setExplosionDamageMultiplier(explosionDamageMultiplier);
         kit.setRounds(rounds);
         return kit;
     }
@@ -227,6 +256,9 @@ public class Kit implements IKit, ConfigData {
         s.set("kitEditor-slot", kitEditorSlot);
         s.set("leaderboard-slot", leaderboardSlot);
         s.set("damage-multiplier", damageMultiplier);
+        s.set("melee-damage-multiplier", meleeDamageMultiplier);
+        s.set("crystal-damage-multiplier", crystalDamageMultiplier);
+        s.set("explosion-damage-multiplier", explosionDamageMultiplier);
         s.set("rounds", rounds);
         s.set("bestOfThree", null);
         for (Map.Entry<KitRule, Boolean> e : rules.entrySet()) {

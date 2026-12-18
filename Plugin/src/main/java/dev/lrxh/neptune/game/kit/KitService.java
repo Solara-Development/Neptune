@@ -95,7 +95,7 @@ public class KitService extends IService implements IKitService {
     }
 
     public Kit copyFrom(IKit kit) {
-        return new Kit(
+        Kit copy = new Kit(
                 kit.getName(),
                 kit.getDisplayName(),
                 kit.getItems(),
@@ -110,5 +110,9 @@ public class KitService extends IService implements IKitService {
                 kit.getPotionEffects(),
                 kit.getDamageMultiplier()
         );
+        copy.setMeleeDamageMultiplier(kit.getMeleeDamageMultiplier());
+        copy.setCrystalDamageMultiplier(kit.getCrystalDamageMultiplier());
+        copy.setExplosionDamageMultiplier(kit.getExplosionDamageMultiplier());
+        return copy;
     }
 }

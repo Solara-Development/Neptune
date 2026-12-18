@@ -813,9 +813,26 @@ public class MatchListener implements Listener {
             }
 
             if (event.getCause() != EntityDamageEvent.DamageCause.FALL) {
-                event.setDamage(event.getDamage() * kit.getDamageMultiplier());
+                event.setDamage(event.getDamage() * getDamageMultiplier(event, kit));
             }
         }
+    }
+
+    private double getDamageMultiplier(EntityDamageEvent event, Kit kit) {
+        double typeMultiplier = 1.0;
+        if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                || event.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK) {
+            typeMultiplier = kit.getMeleeDamageMultiplier();
+        } else if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION
+                || event.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION) {
+            if (event instanceof EntityDamageByEntityEvent byEntity
+                    && byEntity.getDamager() instanceof EnderCrystal) {
+                typeMultiplier = kit.getCrystalDamageMultiplier();
+            } else {
+                typeMultiplier = kit.getExplosionDamageMultiplier();
+            }
+        }
+        return kit.getDamageMultiplier() * typeMultiplier;
     }
 
     @EventHandler
