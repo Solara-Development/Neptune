@@ -25,7 +25,9 @@ public enum KitRule implements IKitRule {
     DROPPER(Material.DROPPER, "Allow/Deny Dropper", "Dropper", "dropper"),
     ENDERPEARL_COOLDOWN(Material.ENDER_PEARL, "Enderpearls have a 15s delay when being used.", "Enderpearl cooldown", "enderpearlCooldown"),
     SATURATION(Material.ENCHANTED_GOLDEN_APPLE, "Allow/Deny Saturation from eating", "Saturation", "saturation"),
-    AUTO_IGNITE(Material.TNT, "Whether to automatically ignite TNT / creepers", "Auto Ignite", "autoIgnite");
+    AUTO_IGNITE(Material.TNT, "Whether to automatically ignite TNT / creepers", "Auto Ignite", "autoIgnite"),
+    BREAK_ALL_BLOCKS(Material.DIAMOND_PICKAXE, "Allow/Deny Players to break all blocks in the arena.", "Break All Blocks", "breakAllBlocks"),
+    ALLOW_SPAWN_EGGS(Material.CREEPER_SPAWN_EGG, "Allow/Deny Players to use spawn eggs.", "Allow Spawn Eggs", "allowSpawnEggs");
     private final String description;
     private final String name;
     private final Material icon;
