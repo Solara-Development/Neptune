@@ -25,7 +25,8 @@ public enum KitRule implements IKitRule {
     DROPPER(Material.DROPPER, "Allow/Deny Dropper", "Dropper", "dropper"),
     ENDERPEARL_COOLDOWN(Material.ENDER_PEARL, "Enderpearls have a 15s delay when being used.", "Enderpearl cooldown", "enderpearlCooldown"),
     SATURATION(Material.ENCHANTED_GOLDEN_APPLE, "Allow/Deny Saturation from eating", "Saturation", "saturation"),
-    AUTO_IGNITE(Material.TNT, "Whether to automatically ignite TNT / creepers", "Auto Ignite", "autoIgnite");
+    AUTO_IGNITE(Material.TNT, "Whether to automatically ignite TNT / creepers", "Auto Ignite", "autoIgnite"),
+    AUTO_POTIONS(Material.SPLASH_POTION, "Apply potion effects when the match begins instead of during the countdown.", "Auto Potions", "autoPotions");
     private final String description;
     private final String name;
     private final Material icon;
