@@ -304,12 +304,12 @@ public class Kit implements IKit, ConfigData {
         GameData gameData = profile.getGameData();
         List<ItemStack> loadout = gameData.get(this).getKitLoadout();
         if (gameData.getKitData() == null || gameData.get(this) == null || loadout.isEmpty()) {
-            player.getInventory().setContents(items.toArray(new ItemStack[0]));
+            player.getInventory().setContents(copyItems(items));
         } else {
-            player.getInventory().setContents(loadout.toArray(new ItemStack[0]));
+            player.getInventory().setContents(copyItems(loadout));
         }
         if (giveEffects) player.addPotionEffects(potionEffects);
-        ItemUtils.applyArmorTrim(profile);
+        if (giveEffects) ItemUtils.applyArmorTrim(profile, this);
         player.updateInventory();
     }
 
@@ -322,14 +322,14 @@ public class Kit implements IKit, ConfigData {
         if (gameData.getKitData() == null || gameData.get(this) == null ||
                 gameData.get(this).getKitLoadout().isEmpty()) {
             player.getInventory().setContents(
-                    ItemUtils.color(items.toArray(new ItemStack[0]), participant.getColor().getContentColor()));
+                    ItemUtils.color(copyItems(items), participant.getColor().getContentColor()));
         } else {
             player.getInventory()
-                    .setContents(ItemUtils.color(gameData.get(this).getKitLoadout().toArray(new ItemStack[0]),
+                    .setContents(ItemUtils.color(copyItems(gameData.get(this).getKitLoadout()),
                             participant.getColor().getContentColor()));
         }
         player.addPotionEffects(potionEffects);
-        ItemUtils.applyArmorTrim(profile);
+        ItemUtils.applyArmorTrim(profile, this);
         for (ItemStack item : player.getInventory()) {
             if (item == null) continue;
             ItemMeta meta = item.getItemMeta();
@@ -339,6 +339,10 @@ public class Kit implements IKit, ConfigData {
             }
         }
         player.updateInventory();
+    }
+
+    private ItemStack[] copyItems(List<ItemStack> source) {
+        return source.stream().map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
     }
 
     public void addPlaying() {

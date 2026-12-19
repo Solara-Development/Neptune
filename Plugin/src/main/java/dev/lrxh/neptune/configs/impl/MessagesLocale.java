@@ -179,6 +179,7 @@ public enum MessagesLocale implements IDataAccessor {
     SPECTATE_STARTED_SILENT("MATCH.SPECTATE.START.SILENT", DataType.STRING_LIST,
             "&bYou silently started spectating &f<player>&b."),
     ERROR_MESSAGE("ERROR_MESSAGE", DataType.STRING, "&c<error>"),
+    CUSTOM_TRIM_SELECTED("CUSTOM_TRIM.SELECTED", DataType.STRING_LIST, "&aCustom trim selected."),
     JOIN_MESSAGE("JOIN_MESSAGE", DataType.STRING, "&8[&a+&8] &7<player> &7joined"),
     LEAVE_MESSAGE("LEAVE_MESSAGE", DataType.STRING, "&8[&c-&8] &7<player> &7left"),
     PARTY_CREATE("PARTY.CREATE", DataType.STRING_LIST, "&aCreated party!"),
