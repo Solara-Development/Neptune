@@ -43,6 +43,9 @@ public class MatchSecondRoundRunnable extends NeptuneRunnable {
 
         if (participant.getPlayer() == null) return;
         if (respawnTimer == 0) {
+            for (Participant roundParticipant : match.getParticipantsList()) {
+                match.getKit().applyAutoPotions(roundParticipant);
+            }
             match.startMatch();
             match.checkRules();
             match.sendMessage(MessagesLocale.ROUND_STARTED);

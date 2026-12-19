@@ -48,6 +48,9 @@ public class MatchStartRunnable extends NeptuneRunnable {
         }
 
         if (startTimer == 0) {
+            for (Participant participant : match.getParticipantsList()) {
+                match.getKit().applyAutoPotions(participant);
+            }
             match.sendMessage(MessagesLocale.MATCH_STARTED);
             match.startMatch();
             match.checkRules();
