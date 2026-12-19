@@ -28,6 +28,7 @@ public class SettingData {
     private boolean menuSound = true;
     private KillMessagePackage killMessagePackage;
     private ArmorTrimPackage armorTrimPackage;
+    private CustomTrim customTrim;
     private ShieldPatternPackage shieldPatternPackage;
     private List<UUID> followings = new ArrayList<>();
 

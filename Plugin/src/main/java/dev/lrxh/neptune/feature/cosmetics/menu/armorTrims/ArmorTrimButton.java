@@ -30,6 +30,7 @@ public class ArmorTrimButton extends Button {
     public void onClick(ClickType type, Player player) {
         if (!player.hasPermission(armorTrimPackage.permission())) return;
         API.getProfile(player).getSettingData().setArmorTrimPackage(armorTrimPackage);
+        API.getProfile(player).getSettingData().setCustomTrim(null);
     }
 
     @Override
