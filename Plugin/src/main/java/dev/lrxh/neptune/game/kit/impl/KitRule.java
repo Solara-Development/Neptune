@@ -20,6 +20,7 @@ public enum KitRule implements IKitRule {
     ALLOW_KIT_EDITOR(Material.WOODEN_AXE, "If players should be able to modify this kit in kiteditor.", "Allow Kit Editor", "allowKitEditor", false),
     ALLOW_PARTY(Material.PARROT_SPAWN_EGG, "If players should be able to play this kit in party events.", "Allow Party Events", "allowParty", false),
     BED_WARS(Material.RED_BED, "Allow/Deny Bedwars", "Bedwars", "bedwars"),
+    BRIDGES(Material.END_PORTAL_FRAME, "Score by jumping into the enemy end portal, dying only respawns you.", "Bridges", "bridges", false),
     PARKOUR(Material.ENDER_PEARL, "Allow/Deny Parkour", "Parkour", "parkour"),
     RESET_ARENA_AFTER_ROUND(Material.BARRIER, "If the arena should be reset after the round", "Reset Arena After Round", "resetArenaAfterMatch", false),
     DROPPER(Material.DROPPER, "Allow/Deny Dropper", "Dropper", "dropper"),

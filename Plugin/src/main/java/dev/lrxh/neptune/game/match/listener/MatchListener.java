@@ -9,6 +9,7 @@ import dev.lrxh.neptune.configs.impl.SettingsLocale;
 import dev.lrxh.neptune.game.kit.Kit;
 import dev.lrxh.neptune.game.kit.impl.KitRule;
 import dev.lrxh.neptune.game.match.Match;
+import dev.lrxh.neptune.game.match.BridgesService;
 import dev.lrxh.neptune.game.match.impl.MatchState;
 import dev.lrxh.neptune.game.match.impl.participant.DeathCause;
 import dev.lrxh.neptune.game.match.impl.participant.Participant;
@@ -37,6 +38,8 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.vehicle.VehicleDamageEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
@@ -114,6 +117,11 @@ public class MatchListener implements Listener {
 
         Match match = profile.getMatch();
         Location blockLocation = event.getBlock().getLocation();
+
+        if (match != null && match.getKit().is(KitRule.BRIDGES) && BridgesService.isProtected(match, blockLocation)) {
+            event.setCancelled(true);
+            return;
+        }
 
         if (match != null && match.getKit().is(KitRule.BUILD)) {
             if (match.getState().equals(MatchState.STARTING)) {
@@ -667,6 +675,10 @@ public class MatchListener implements Listener {
         Profile profile = profileOpt.get();
         Match match = profile.getMatch();
         Participant participant = match.getParticipant(player.getUniqueId());
+        if (match.getKit().is(KitRule.BRIDGES) && participant != null && participant.isDead()) {
+            event.setCancelled(true);
+            return;
+        }
         participant.setDeathCause(DeathCause.DIED);
         match.onDeath(participant);
         player.setHealth(20.0f);
@@ -697,6 +709,11 @@ public class MatchListener implements Listener {
                 player.teleport(from);
                 return;
             }
+        }
+
+        if (match.getKit().is(KitRule.BRIDGES) && match.getState().equals(MatchState.IN_ROUND)) {
+            BridgesService.checkGoal(match, participant);
+            if (match.getState() != MatchState.IN_ROUND) return;
         }
 
         if (player.getLocation().getY() <= arena.getDeathY() && !participant.isDead()) {
@@ -883,6 +900,12 @@ public class MatchListener implements Listener {
         Material blockType = event.getBlock().getType();
         Location blockLocation = event.getBlock().getLocation();
 
+        if (blockType == Material.END_PORTAL || (match.getKit().is(KitRule.BRIDGES)
+                && BridgesService.isProtected(match, blockLocation))) {
+            event.setCancelled(true);
+            return;
+        }
+
         if (blockType == Material.FIRE)
             return;
         if (blockType.name().contains("BED"))
@@ -1014,6 +1037,28 @@ public class MatchListener implements Listener {
         } else {
             Profile profile = profileOpt.get();
             profile.getMatch().getEntities().add(event.getItemDrop());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBucketEmpty(PlayerBucketEmptyEvent event) {
+        Optional<Profile> profileOpt = getProfile(event.getPlayer());
+        if (profileOpt.isEmpty()) return;
+        Match match = profileOpt.get().getMatch();
+        if (match.getKit().is(KitRule.BRIDGES) && BridgesService.isProtected(match, event.getBlock().getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPortal(PlayerPortalEvent event) {
+        if (event.getCause() != PlayerTeleportEvent.TeleportCause.END_PORTAL) return;
+        Profile profile = API.getProfile(event.getPlayer());
+        if (profile == null || profile.getMatch() == null) return;
+        event.setCancelled(true);
+        Participant participant = profile.getMatch().getParticipant(event.getPlayer().getUniqueId());
+        if (participant != null && profile.getMatch().getKit().is(KitRule.BRIDGES)) {
+            BridgesService.checkGoal(profile.getMatch(), participant);
         }
     }
 

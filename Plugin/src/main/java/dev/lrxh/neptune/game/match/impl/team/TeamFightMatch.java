@@ -6,6 +6,7 @@ import dev.lrxh.api.match.ITeamFightMatch;
 import dev.lrxh.api.match.participant.IParticipant;
 import dev.lrxh.api.match.team.IMatchTeam;
 import dev.lrxh.neptune.configs.impl.MessagesLocale;
+import dev.lrxh.neptune.configs.impl.SettingsLocale;
 import dev.lrxh.neptune.configs.impl.SoundsLocale;
 import dev.lrxh.neptune.game.kit.Kit;
 import dev.lrxh.neptune.game.kit.impl.KitRule;
@@ -34,10 +35,11 @@ public class TeamFightMatch extends Match implements ITeamFightMatch {
 
     private final MatchTeam redTeam;
     private final MatchTeam blueTeam;
+    private MatchTeam winnerTeam;
 
     public TeamFightMatch(IArena arena, Kit kit, List<Participant> participants,
                           MatchTeam redTeam, MatchTeam blueTeam) {
-        super(MatchState.STARTING, arena, kit, participants, 1, 1, true, false);
+        super(MatchState.STARTING, arena, kit, participants, kit.is(KitRule.BRIDGES) ? kit.getRounds() : 1, 1, true, false);
         this.redTeam = redTeam;
         this.blueTeam = blueTeam;
     }
@@ -51,10 +53,12 @@ public class TeamFightMatch extends Match implements ITeamFightMatch {
     }
 
     public IMatchTeam getWinner() {
+        if (winnerTeam != null) return winnerTeam;
         return redTeam.isLoser() ? blueTeam : redTeam;
     }
 
     public IMatchTeam getLoser() {
+        if (winnerTeam != null) return winnerTeam == redTeam ? blueTeam : redTeam;
         return redTeam.isLoser() ? redTeam : blueTeam;
     }
 
@@ -68,7 +72,7 @@ public class TeamFightMatch extends Match implements ITeamFightMatch {
     @Override
     public void end(Participant loser) {
         setState(MatchState.ENDING);
-        MatchTeam winnerTeam = redTeam.isLoser() ? blueTeam : redTeam;
+        MatchTeam winnerTeam = (MatchTeam) getWinner();
         MatchTeam loserTeam = getParticipantTeam(loser);
 
 
@@ -88,8 +92,8 @@ public class TeamFightMatch extends Match implements ITeamFightMatch {
 
     @Override
     public void sendEndMessage() {
-        MatchTeam winnerTeam = redTeam.isLoser() ? blueTeam : redTeam;
-        MatchTeam loserTeam = redTeam.isLoser() ? redTeam : blueTeam;
+        MatchTeam winnerTeam = (MatchTeam) getWinner();
+        MatchTeam loserTeam = winnerTeam == redTeam ? blueTeam : redTeam;
 
         forEachParticipant(participant ->
                 MessagesLocale.MATCH_END_DETAILS_TEAM.send(participant.getPlayerUUID(), TagResolver.resolver(
@@ -120,6 +124,17 @@ public class TeamFightMatch extends Match implements ITeamFightMatch {
     @Override
     public void onDeath(Participant participant) {
         if (isEnded()) return;
+        if (getKit().is(KitRule.BRIDGES) && !participant.isDisconnected() && !participant.isLeft()) {
+            if (participant.isDead()) return;
+            incrementDeaths(participant);
+            participant.setDead(true);
+            sendDeathMessage(participant);
+            if (participant.getLastAttacker() != null) {
+                participant.getLastAttacker().playSound(SoundsLocale.getSound(SoundsLocale.PLAYER_KILL));
+            }
+            new MatchRespawnRunnable(this, participant, SettingsLocale.BRIDGES_RESPAWN_SECONDS.getInt()).start(0L, 20L);
+            return;
+        }
         hideParticipant(participant);
         incrementDeaths(participant);
         participant.setDead(true);
@@ -144,7 +159,7 @@ public class TeamFightMatch extends Match implements ITeamFightMatch {
         }
 
         boolean allOut = team.participants().stream()
-                .allMatch(p -> p.isDead() || p.isDisconnected() || p.isLeft());
+                .allMatch(p -> (p.isDead() && !getKit().is(KitRule.BRIDGES)) || p.isDisconnected() || p.isLeft());
 
         if (allOut) {
             this.setEnded(true);

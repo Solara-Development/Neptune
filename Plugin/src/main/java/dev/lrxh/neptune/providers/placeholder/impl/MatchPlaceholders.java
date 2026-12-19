@@ -45,6 +45,18 @@ public class MatchPlaceholders implements PAPIPlaceholder {
         if (participant != null) {
             if (string.equals("color")) return participant.getColor().getColor();
             if (string.equals("opponent_color")) return participant.getOpponent().getColor().getColor();
+            if (kit.is(KitRule.BRIDGES) && string.equals("bridges_limit")) return String.valueOf(match.getRounds());
+            if (kit.is(KitRule.BRIDGES) && match instanceof TeamFightMatch teamMatch) {
+                MatchTeam team = teamMatch.getParticipantTeam(participant);
+                if (string.equals("bridges_own")) return String.valueOf(team.getPoints());
+                if (string.equals("bridges_enemy")) return String.valueOf(team.getOpponentTeam().getPoints());
+            }
+            if (kit.is(KitRule.BRIDGES) && match instanceof SoloFightMatch soloMatch) {
+                Participant opponent = soloMatch.getParticipantA() == participant
+                        ? soloMatch.getParticipantB() : soloMatch.getParticipantA();
+                if (string.equals("bridges_own")) return String.valueOf(participant.getPoints());
+                if (string.equals("bridges_enemy")) return String.valueOf(opponent.getPoints());
+            }
         }
         if (match instanceof SoloFightMatch sfm) {
             Participant red = sfm.getRedParticipant();
