@@ -230,6 +230,17 @@ public class SoloFightMatch extends Match implements ISoloFightMatch {
     public void onDeath(Participant participant) {
         if (isEnded())
             return;
+        if (getKit().is(KitRule.BRIDGES)) {
+            if (participant.isDead()) return;
+            incrementDeaths(participant);
+            participant.setDead(true);
+            sendDeathMessage(participant);
+            if (participant.getLastAttacker() != null) {
+                participant.getLastAttacker().playSound(SoundsLocale.getSound(SoundsLocale.PLAYER_KILL));
+            }
+            new MatchRespawnRunnable(this, participant, SettingsLocale.BRIDGES_RESPAWN_SECONDS.getInt()).start(0L, 20L);
+            return;
+        }
         incrementDeaths(participant);
         hideParticipant(participant);
 

@@ -35,6 +35,7 @@ public class PartyEventsKitMenu extends Menu {
             if (kit.is(KitRule.ALLOW_PARTY)) {
 
                 if (eventType.equals(EventType.FFA) && kit.is(KitRule.BED_WARS)) continue;
+                if (eventType.equals(EventType.FFA) && kit.is(KitRule.BRIDGES)) continue;
                 if (eventType.equals(EventType.FFA) && kit.is(KitRule.PARKOUR)) continue;
 
                 buttons.add(new PartyTeamKitButton(kit.getSlot(), party, kit, eventType));

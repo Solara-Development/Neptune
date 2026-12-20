@@ -253,6 +253,12 @@ public abstract class Match implements IMatch {
             case SoloFightMatch soloFightMatch -> {
                 MatchState matchState = this.getState();
 
+                if (this.getKit().is(KitRule.BRIDGES)) {
+                    Participant participant = getParticipant(playerUUID);
+                    return CC.getComponentsArray(player, BridgesService.scoreboard(this, participant,
+                            ScoreboardLocale.IN_GAME_BRIDGES.getStringList()));
+                }
+
                 if (getRounds() > 1 && matchState.equals(MatchState.STARTING)) {
                     return CC.getComponentsArray(player, ScoreboardLocale.IN_GAME_BEST_OF.getStringList());
                 }
@@ -285,7 +291,11 @@ public abstract class Match implements IMatch {
                 }
             }
             case TeamFightMatch teamFightMatch -> {
-                if (this.getKit().is(KitRule.BED_WARS)) {
+                if (this.getKit().is(KitRule.BRIDGES)) {
+                    Participant participant = getParticipant(playerUUID);
+                    return CC.getComponentsArray(player, BridgesService.scoreboard(this, participant,
+                            ScoreboardLocale.IN_GAME_BRIDGES_TEAM.getStringList()));
+                } else if (this.getKit().is(KitRule.BED_WARS)) {
                     return CC.getComponentsArray(player, ScoreboardLocale.IN_GAME_BEDWARS_TEAM.getStringList());
                 } else if (this.getKit().is(KitRule.BOXING)) {
                     return CC.getComponentsArray(player, ScoreboardLocale.IN_GAME_BOXING_TEAM.getStringList());
@@ -370,7 +380,8 @@ public abstract class Match implements IMatch {
     }
 
     public void checkRules() {
-        boolean freeze = state != null && state.equals(MatchState.STARTING) && kit.is(KitRule.DENY_MOVEMENT)
+        boolean freeze = state != null && state.equals(MatchState.STARTING) && (kit.is(KitRule.DENY_MOVEMENT)
+                || kit.is(KitRule.BRIDGES))
                 && !(this instanceof FfaFightMatch);
         forEachParticipant(participant -> {
             participant.setFrozen(freeze);

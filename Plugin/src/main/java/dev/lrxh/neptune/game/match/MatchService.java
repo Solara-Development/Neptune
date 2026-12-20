@@ -109,6 +109,10 @@ public class MatchService implements IMatchService {
     }
 
     public void startMatch(List<Participant> participants, Kit kit, IArena arena) {
+        if (kit.is(KitRule.BRIDGES)) {
+            arena.remove();
+            return;
+        }
         if (!Neptune.get().isAllowMatches()) {
             arena.remove();
             return;

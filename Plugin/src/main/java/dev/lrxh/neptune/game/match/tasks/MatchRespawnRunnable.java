@@ -20,11 +20,17 @@ public class MatchRespawnRunnable extends NeptuneRunnable {
 
     private final Match match;
     private final Participant participant;
-    private int respawnTimer = 3;
+    private int respawnTimer;
+    private boolean initialized;
 
     public MatchRespawnRunnable(Match match, Participant participant) {
+        this(match, participant, 3);
+    }
+
+    public MatchRespawnRunnable(Match match, Participant participant, int respawnSeconds) {
         this.match = match;
         this.participant = participant;
+        this.respawnTimer = Math.max(0, respawnSeconds);
 
         match.hideParticipant(participant);
     }
@@ -37,7 +43,8 @@ public class MatchRespawnRunnable extends NeptuneRunnable {
             return;
         }
 
-        if (respawnTimer == 3) {
+        if (!initialized && respawnTimer > 0) {
+            initialized = true;
             PlayerUtil.doVelocityChange(participant.getPlayerUUID());
             PlayerUtil.reset(participant.getPlayer());
             participant.getPlayer().setGameMode(GameMode.SPECTATOR);

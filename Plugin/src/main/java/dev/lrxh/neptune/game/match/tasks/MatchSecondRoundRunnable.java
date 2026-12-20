@@ -31,7 +31,7 @@ public class MatchSecondRoundRunnable extends NeptuneRunnable {
 
     @Override
     public void run() {
-        if (!MatchService.get().matches.contains(match) || participant.isLeft()) {
+        if (!MatchService.get().matches.contains(match)) {
             stop();
             return;
         }
@@ -41,7 +41,7 @@ public class MatchSecondRoundRunnable extends NeptuneRunnable {
             return;
         }
 
-        if (participant.getPlayer() == null) return;
+        if (participant != null && participant.getPlayer() == null) return;
         if (respawnTimer == 0) {
             match.startMatch();
             match.checkRules();
