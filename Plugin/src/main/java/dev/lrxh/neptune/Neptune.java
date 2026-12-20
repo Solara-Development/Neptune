@@ -11,6 +11,7 @@ import dev.lrxh.api.NeptuneAPIImpl;
 import dev.lrxh.neptune.cache.Cache;
 import dev.lrxh.neptune.commands.FollowCommand;
 import dev.lrxh.neptune.commands.LeaveCommand;
+import dev.lrxh.neptune.configs.ConfigBackup;
 import dev.lrxh.neptune.configs.ConfigService;
 import dev.lrxh.neptune.configs.impl.ScoreboardLocale;
 import dev.lrxh.neptune.configs.impl.SettingsLocale;
@@ -111,6 +112,7 @@ public final class Neptune extends JavaPlugin {
     public void onEnable() {
         instance = this;
         allowMatches = false;
+        ConfigBackup.backupBeforeVersionChange(this);
         loadManager();
         initAPI();
         allowMatches = true;
