@@ -34,6 +34,7 @@ import dev.lrxh.neptune.feature.party.PartyChatListener;
 import dev.lrxh.neptune.feature.party.command.PartyCommand;
 import dev.lrxh.neptune.feature.queue.command.QueueCommand;
 import dev.lrxh.neptune.feature.queue.command.QueueMenuCommand;
+import dev.lrxh.neptune.feature.queue.command.TeamQueueCommand;
 import dev.lrxh.neptune.feature.queue.command.QuickQueueCommand;
 import dev.lrxh.neptune.feature.queue.tasks.QueueCheckTask;
 import dev.lrxh.neptune.feature.queue.tasks.QueueMessageTask;
@@ -235,6 +236,7 @@ public final class Neptune extends JavaPlugin {
         drink.register(new PartyChatCommand(), "pc", "partychat");
         drink.register(new FollowCommand(), "follow");
         drink.register(new QueueCommand(), "queue").registerSub(new QueueMenuCommand());
+        drink.register(new TeamQueueCommand(), "teamqueue");
         drink.register(new DuelCommand(), "duel", "1v1").setDefaultCommandIsHelp(true);
         drink.register(new LeaveCommand(), "leave", "forfeit", "spawn", "l", "ff");
         drink.register(new LeaderboardCommand(), "leaderboard", "lbs", "lb", "leaderboard")

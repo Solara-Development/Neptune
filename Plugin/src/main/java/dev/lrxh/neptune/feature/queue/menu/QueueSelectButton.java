@@ -21,10 +21,16 @@ import java.util.List;
 
 public class QueueSelectButton extends Button {
     private final Kit kit;
+    private final int teamSize;
 
     public QueueSelectButton(int slot, Kit kit) {
+        this(slot, kit, 1);
+    }
+
+    public QueueSelectButton(int slot, Kit kit, int teamSize) {
         super(slot);
         this.kit = kit;
+        this.teamSize = teamSize;
     }
 
     @Override
@@ -70,14 +76,15 @@ public class QueueSelectButton extends Button {
                         Placeholder.parsed("kit", kit.getDisplayName()),
                         Placeholder.unparsed("kit-name", kit.getName()),
                         Placeholder.unparsed("playing", String.valueOf(kit.getPlaying())),
-                        Placeholder.unparsed("queue", String.valueOf(kit.getQueue()))), player)
-                .amount(kit.getQueue())
+                        Placeholder.unparsed("queue", String.valueOf(QueueService.get().getEntries(kit, teamSize).size())),
+                        Placeholder.unparsed("mode", teamSize + "v" + teamSize)), player)
+                .amount(QueueService.get().getEntries(kit, teamSize).size())
                 .build();
     }
 
     @Override
     public void onClick(ClickType type, Player player) {
-        QueueService.get().add(new QueueEntry(kit, player.getUniqueId()), true);
+        QueueService.get().add(new QueueEntry(kit, player.getUniqueId(), teamSize), true);
         player.closeInventory();
     }
 }

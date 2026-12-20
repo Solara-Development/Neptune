@@ -43,6 +43,7 @@ public class QueueService implements IQueueService {
         if (!profile.hasState(ProfileState.IN_LOBBY, ProfileState.IN_QUEUE)) return;
         if (profile.getGameData().getParty() != null) return;
         if (queueEntry.getKit().is(KitRule.HIDDEN)) return;
+        if (!TeamQueueSettings.isAvailable(kit, queueEntry.getTeamSize())) return;
 
         kitQueues.computeIfAbsent(kit, _ -> new ConcurrentLinkedQueue<>()).offer(queueEntry);
 
@@ -53,9 +54,15 @@ public class QueueService implements IQueueService {
             QueueJoinEvent event = new QueueJoinEvent(queueEntry);
             Bukkit.getPluginManager().callEvent(event);
             if (event.isCancelled()) return;
-            MessagesLocale.QUEUE_JOIN.send(playerUUID, TagResolver.resolver(
-                    Placeholder.parsed("kit", kit.getDisplayName()),
-                    Placeholder.unparsed("max-ping", String.valueOf(profile.getSettingData().getMaxPing()))));
+            if (queueEntry.getTeamSize() == 1) {
+                MessagesLocale.QUEUE_JOIN.send(playerUUID, TagResolver.resolver(
+                        Placeholder.parsed("kit", kit.getDisplayName()),
+                        Placeholder.unparsed("max-ping", String.valueOf(profile.getSettingData().getMaxPing()))));
+            } else {
+                MessagesLocale.TEAM_QUEUE_JOIN.send(playerUUID, TagResolver.resolver(
+                        Placeholder.parsed("kit", kit.getDisplayName()),
+                        Placeholder.unparsed("mode", queueEntry.getTeamSize() + "v" + queueEntry.getTeamSize())));
+            }
         }
     }
 
@@ -102,8 +109,18 @@ public class QueueService implements IQueueService {
         Queue<QueueEntry> queue = kitQueues.get(kit);
         if (queue == null || queue.isEmpty()) return null;
 
-        List<QueueEntry> entries = new ArrayList<>(queue);
+        List<QueueEntry> entries = getEntries(kit, 1);
+        if (entries.isEmpty()) return null;
         return remove(entries.get(new Random().nextInt(entries.size())).getUuid());
+    }
+
+    public List<QueueEntry> getEntries(Kit kit, int teamSize) {
+        Queue<QueueEntry> queue = kitQueues.get(kit);
+        if (queue == null) return List.of();
+        return queue.stream()
+                .filter(entry -> entry.getTeamSize() == teamSize)
+                .sorted(Comparator.<QueueEntry>comparingLong(entry -> entry.getTime().getElapsed()).reversed())
+                .toList();
     }
 
     public QueueEntry get(UUID uuid) {
