@@ -1,6 +1,9 @@
 package dev.lrxh.neptune.utils;
 
 import dev.lrxh.neptune.feature.cosmetics.impl.cosmetics.armortrims.ArmorTrimPackage;
+import dev.lrxh.neptune.game.kit.Kit;
+import dev.lrxh.neptune.profile.data.CustomTrim;
+import dev.lrxh.neptune.profile.data.KitData;
 import dev.lrxh.neptune.profile.impl.Profile;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
@@ -180,15 +183,18 @@ public class ItemUtils {
 
     public ArmorTrim getArmorTrim(String materialKey, String patternKey) {
         if (materialKey == null || patternKey == null || materialKey.isEmpty() || patternKey.isEmpty()) return null;
-        RegistryAccess registry = RegistryAccess.registryAccess();
-        return new ArmorTrim(
-                Objects.requireNonNull(registry.getRegistry(RegistryKey.TRIM_MATERIAL).get(
-                        Objects.requireNonNull(NamespacedKey.fromString(materialKey))
-                )),
-                Objects.requireNonNull(registry.getRegistry(RegistryKey.TRIM_PATTERN).get(
-                        Objects.requireNonNull(NamespacedKey.fromString(patternKey))
-                ))
-        );
+        try {
+            RegistryAccess registry = RegistryAccess.registryAccess();
+            NamespacedKey material = NamespacedKey.fromString(materialKey);
+            NamespacedKey pattern = NamespacedKey.fromString(patternKey);
+            if (material == null || pattern == null) return null;
+            var trimMaterial = registry.getRegistry(RegistryKey.TRIM_MATERIAL).get(material);
+            var trimPattern = registry.getRegistry(RegistryKey.TRIM_PATTERN).get(pattern);
+            if (trimMaterial == null || trimPattern == null) return null;
+            return new ArmorTrim(trimMaterial, trimPattern);
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     public void clearFlags(ItemStack item) {
@@ -207,32 +213,59 @@ public class ItemUtils {
         item.setData(DataComponentTypes.TOOLTIP_DISPLAY, hideAttributes);
     }
 
-    public void applyArmorTrim(Profile profile) {
+    public void applyArmorTrim(Profile profile, Kit kit) {
         Player player = profile.getPlayer();
+        if (player == null) return;
         ArmorTrimPackage trimPackage = profile.getSettingData().getArmorTrimPackage();
+        CustomTrim selected = getCustomTrim(profile, kit);
+        if (selected != null && selected.isNone()) return;
+        ArmorTrim customTrim = selected == null ? null : getArmorTrim(selected.getMaterialKey(), selected.getPatternKey());
+        if (selected != null && customTrim == null) return;
+        if (selected == null && trimPackage == null) return;
         ItemStack helmet = player.getInventory().getHelmet();
         ItemStack chestplate = player.getInventory().getChestplate();
         ItemStack leggings = player.getInventory().getLeggings();
         ItemStack boots = player.getInventory().getBoots();
         if (helmet != null && (helmet.getItemMeta() instanceof ArmorMeta helmetMeta)) {
-            if (trimPackage.getHelmetTrim() != null) helmetMeta.setTrim(trimPackage.getHelmetTrim());
+            ArmorTrim trim = customTrim == null ? trimPackage.getHelmetTrim() : customTrim;
+            if (trim != null) helmetMeta.setTrim(trim);
             helmet.setItemMeta(helmetMeta);
             player.getInventory().setHelmet(helmet);
         }
         if (chestplate != null && (chestplate.getItemMeta() instanceof ArmorMeta chestplateMeta)) {
-            if (trimPackage.getHelmetTrim() != null) chestplateMeta.setTrim(trimPackage.getChestplateTrim());
+            ArmorTrim trim = customTrim == null ? trimPackage.getChestplateTrim() : customTrim;
+            if (trim != null) chestplateMeta.setTrim(trim);
             chestplate.setItemMeta(chestplateMeta);
             player.getInventory().setChestplate(chestplate);
         }
         if (leggings != null && (leggings.getItemMeta() instanceof ArmorMeta leggingsMeta)) {
-            if (trimPackage.getHelmetTrim() != null) leggingsMeta.setTrim(trimPackage.getLeggingsTrim());
+            ArmorTrim trim = customTrim == null ? trimPackage.getLeggingsTrim() : customTrim;
+            if (trim != null) leggingsMeta.setTrim(trim);
             leggings.setItemMeta(leggingsMeta);
             player.getInventory().setLeggings(leggings);
         }
         if (boots != null && (boots.getItemMeta() instanceof ArmorMeta bootsMeta)) {
-            if (trimPackage.getHelmetTrim() != null) bootsMeta.setTrim(trimPackage.getBootsTrim());
+            ArmorTrim trim = customTrim == null ? trimPackage.getBootsTrim() : customTrim;
+            if (trim != null) bootsMeta.setTrim(trim);
             boots.setItemMeta(bootsMeta);
             player.getInventory().setBoots(boots);
         }
+    }
+
+    private CustomTrim getCustomTrim(Profile profile, Kit kit) {
+        KitData kitData = profile.getGameData().get(kit);
+        CustomTrim kitTrim = kitData == null ? null : kitData.getCustomTrim();
+        if (profile.getPlayer().hasPermission("neptune.trims.perkit") && isPermitted(profile.getPlayer(), kitTrim)) return kitTrim;
+        CustomTrim globalTrim = profile.getSettingData().getCustomTrim();
+        if (isPermitted(profile.getPlayer(), globalTrim)) return globalTrim;
+        return null;
+    }
+
+    private boolean isPermitted(Player player, CustomTrim trim) {
+        if (trim == null || trim.isNone()) return trim != null;
+        String pattern = NamespacedKey.fromString(trim.getPatternKey()).getKey();
+        String material = NamespacedKey.fromString(trim.getMaterialKey()).getKey();
+        return player.hasPermission("neptune.trims.pattern." + pattern)
+                && player.hasPermission("neptune.trims.material." + material);
     }
 }

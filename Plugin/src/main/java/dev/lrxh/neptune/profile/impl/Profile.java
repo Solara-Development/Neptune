@@ -115,6 +115,7 @@ public class Profile implements IProfile {
                                 Objects.equals(kitDocument.getString("kit"), "")
                                         ? kit.getItems()
                                         : ItemUtils.deserialize(kitDocument.getString("kit")));
+                        profileKitData.setCustomTrim(readCustomTrim(kitDocument));
 
                         DataDocument customPersistentData = kitDocument.getDataDocument("customPersistentData");
                         if (customPersistentData != null) {
@@ -136,6 +137,7 @@ public class Profile implements IProfile {
                     settingData.setMenuSound(settings.getBoolean("menuSound", false));
                     settingData.setKillMessagePackage(KillMessageCosmetic.get().getOrDefault(settings.getString("deathMessagePackage")));
                     settingData.setArmorTrimPackage(ArmorTrimCosmetic.get().getOrDefault(settings.getString("armorTrimPackage")));
+                    settingData.setCustomTrim(readCustomTrim(settings));
                     settingData.setShieldPatternPackage(ShieldPatternCosmetic.get().getOrDefault(settings.getString("shieldPatternPackage")));
 
                     DataDocument globalCustomPersistentData = dataDocument.getDataDocument("customPersistentData");
@@ -190,6 +192,7 @@ public class Profile implements IProfile {
                     customPersistentData.put(key, entry.getPersistentData().get(key));
                 }
                 kitStatisticsDocument.put("customPersistentData", customPersistentData);
+                writeCustomTrim(kitStatisticsDocument, entry.getCustomTrim());
 
                 kitStatsDoc.put(kit.getName(), kitStatisticsDocument);
             }
@@ -207,6 +210,7 @@ public class Profile implements IProfile {
             settingsDoc.put("menuSound", settingData.isMenuSound());
             settingsDoc.put("deathMessagePackage", settingData.getKillMessagePackage().getName());
             settingsDoc.put("armorTrimPackage", settingData.getArmorTrimPackage().getName());
+            writeCustomTrim(settingsDoc, settingData.getCustomTrim());
             settingsDoc.put("shieldPatternPackage", settingData.getShieldPatternPackage().getName());
             dataDocument.put("settings", settingsDoc);
 
@@ -218,6 +222,28 @@ public class Profile implements IProfile {
 
             DatabaseService.get().getDatabase().replace(profile.getPlayerUUID(), dataDocument);
         });
+    }
+
+    private static CustomTrim readCustomTrim(DataDocument document) {
+        Object value = document.data.get("customTrim");
+        if (!(value instanceof DataDocument trimDocument)) return null;
+        Object none = trimDocument.data.get("none");
+        Object pattern = trimDocument.data.get("pattern");
+        Object material = trimDocument.data.get("material");
+        if (!(none instanceof Boolean) && !(pattern instanceof String) && !(material instanceof String)) return null;
+        return CustomTrim.fromStorage(pattern instanceof String ? (String) pattern : null,
+                material instanceof String ? (String) material : null, Boolean.TRUE.equals(none));
+    }
+
+    private static void writeCustomTrim(DataDocument document, CustomTrim trim) {
+        if (trim == null) return;
+        DataDocument trimDocument = new DataDocument();
+        trimDocument.put("none", trim.isNone());
+        if (!trim.isNone()) {
+            trimDocument.put("pattern", trim.getPatternKey());
+            trimDocument.put("material", trim.getMaterialKey());
+        }
+        document.put("customTrim", trimDocument);
     }
 
     public void handleVisibility() {

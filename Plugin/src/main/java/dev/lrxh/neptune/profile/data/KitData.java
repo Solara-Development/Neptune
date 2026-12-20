@@ -33,6 +33,7 @@ public class KitData implements IKitData {
     private int bestStreak = 0;
     private int currentStreak = 0;
     private List<ItemStack> kitLoadout = new ArrayList<>();
+    private CustomTrim customTrim;
     private Division division = DivisionService.get().getDivisionByElo(SettingsLocale.STARTING_ELO.getInt());
     private int elo = SettingsLocale.STARTING_ELO.getInt();
     private HashMap<String, Object> customData = new HashMap<>();
