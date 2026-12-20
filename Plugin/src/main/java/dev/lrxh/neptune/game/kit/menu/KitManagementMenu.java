@@ -41,6 +41,9 @@ public class KitManagementMenu extends Menu {
         buttons.add(new KitRenameButton(23, kit));
 
         buttons.add(new KitSetLeaderboardSlotButton(31, kit));
+        buttons.add(new KitSetTypedDamageMultiplierButton(28, kit, KitSetTypedDamageMultiplierButton.Type.MELEE));
+        buttons.add(new KitSetTypedDamageMultiplierButton(29, kit, KitSetTypedDamageMultiplierButton.Type.CRYSTAL));
+        buttons.add(new KitSetTypedDamageMultiplierButton(30, kit, KitSetTypedDamageMultiplierButton.Type.EXPLOSION));
 
         buttons.add(new DisplayButton(getSize() - 5, Material.EMERALD, "&aManage Arenas", List.of("&7Click to manage which arenas this kit can be played on"), o -> new KitArenaManagementMenu(kit).open(player)));
 
