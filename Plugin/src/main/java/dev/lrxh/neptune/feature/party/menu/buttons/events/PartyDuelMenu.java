@@ -24,7 +24,9 @@ public class PartyDuelMenu extends PaginatedMenu {
         List<Button> buttons = new ArrayList<>();
         int i = MenusLocale.PARTY_DUEL_STARTING_SLOT.getInt();
         for (Party p : PartyService.get().getParties().values()) {
-            if (p.equals(party)) continue;
+            if (p.equals(party) || !p.isDuelRequest() || p.getLeaderPlayer() == null) {
+                continue;
+            }
             buttons.add(new PartyDuelButton(i++, p));
         }
 
