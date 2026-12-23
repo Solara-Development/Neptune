@@ -56,6 +56,7 @@ public class MatchRespawnRunnable extends NeptuneRunnable {
 
             match.setupPlayer(participant.getPlayerUUID());
             participant.setDead(false);
+            match.getKit().applyAutoPotions(participant);
             match.showParticipant(participant);
             participant.sendMessage(MessagesLocale.MATCH_RESPAWNED);
             stop();

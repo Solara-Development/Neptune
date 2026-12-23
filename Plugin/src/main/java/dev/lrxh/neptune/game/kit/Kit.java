@@ -22,6 +22,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.Effect;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -328,7 +329,7 @@ public class Kit implements IKit, ConfigData {
                     .setContents(ItemUtils.color(gameData.get(this).getKitLoadout().toArray(new ItemStack[0]),
                             participant.getColor().getContentColor()));
         }
-        player.addPotionEffects(potionEffects);
+        if (!is(KitRule.AUTO_POTIONS)) player.addPotionEffects(potionEffects);
         ItemUtils.applyArmorTrim(profile);
         for (ItemStack item : player.getInventory()) {
             if (item == null) continue;
@@ -339,6 +340,17 @@ public class Kit implements IKit, ConfigData {
             }
         }
         player.updateInventory();
+    }
+
+    public void applyAutoPotions(Participant participant) {
+        if (!is(KitRule.AUTO_POTIONS) || potionEffects.isEmpty() || participant.isDead()
+                || participant.isLeft() || participant.isDisconnected()) return;
+        Player player = participant.getPlayer();
+        if (player == null || !player.isOnline()) return;
+        player.addPotionEffects(potionEffects);
+        for (PotionEffect effect : potionEffects) {
+            player.getWorld().playEffect(player.getLocation(), Effect.POTION_BREAK, effect.getType().getColor());
+        }
     }
 
     public void addPlaying() {
